@@ -1,53 +1,80 @@
-=== DB Backup by Fairshare.tech === 
-
-Contributors: keshavgrover 
-Tags: database, backup, automatic, weekly, mysql 
-Requires at least: 5.0 
+=== DB Backup by Fairshare.tech ===
+Contributors: keshavgrover
+Tags: database backup, cron job, mysql, automatic backup, mysqldump
+Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.0.0 
-Requires PHP: 7.4 
-License: GPLv2 or later 
+Stable tag: 1.0.1
+Requires PHP: 7.4
+License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Automatically backs up your WordPress database weekly and emails the .sql file to the admin.
+Automatic WordPress database backups with mysqldump or PHP fallback. Supports email and real cron jobs.
 
-== Description == 
+== Description ==
 
-WP DB Backup by Fairshare.tech automates the process of backing up your WordPress database. It creates a weekly backup using mysqldump and stores it in the wp_db_backup folder in your WordPress root directory. The backup file is then emailed to the site administrator as an attachment. No configuration is needed—just activate the plugin, and it works seamlessly.
+**DB Backup by Fairshare.tech** lets you create automated WordPress database backups on your preferred schedule. It uses `mysqldump` if available for fast and reliable backups, and falls back to a PHP-based method if `mysqldump` is unavailable.
 
-Features:
+Backups are stored securely in your `wp-content/uploads/db_backup/` directory, and you can choose to have them emailed to your admin email address. The plugin provides a settings page for configuration and supports triggering backups via a real cron job for reliability.
 
-1. Weekly automated database backups.
-2. Stores backups in the wp_db_backup folder.
-3. Emails backups to the admin email address.
-4. Secure handling of database credentials.
-5. Cleans up scheduled tasks on deactivation.
+### **Features**
+1. Flexible backup frequency: Daily, Weekly, or Monthly.
+2. Backups saved in `wp-content/uploads/db_backup/` with timestamped filenames.
+3. Option to email backups to the admin email address.
+4. Uses `mysqldump` if available, with PHP fallback.
+5. No dependency on WP-Cron—supports real cron jobs via a secure endpoint.
+6. Security tokens (nonce and key) for cron URL.
+7. Simple configuration via WordPress Settings page.
 
 == Installation ==
-1. Upload the wp_db_backup_by_fairshare folder to the /wp-content/plugins/ directory.
-2. Activate the plugin through the Plugins menu in WordPress.
-3. Ensure mysqldump is available on your server and the PHP exec() function is enabled.
-4. The plugin will automatically schedule weekly backups and email them to the admin email set in Settings > General.
+
+1. Upload the `db-backup-by-fairshare` folder to the `/wp-content/plugins/` directory.
+2. Activate the plugin through the **Plugins** menu in WordPress.
+3. Go to **Settings → DB Backup** to configure:
+   - Backup frequency (Daily, Weekly, Monthly)
+   - Email backup option (Yes / No)
+4. If you want real cron jobs:
+   - Copy the cron URL from the settings page.
+   - Add it to your hosting cron manager or an external service (e.g., EasyCron).
+
+**Requirements:**
+- `mysqldump` installed on the server (optional, for faster backups).
+- `exec()` function enabled in PHP (required for mysqldump method).
+- If `exec()` or `mysqldump` is not available, the plugin uses a PHP-based backup.
 
 == Frequently Asked Questions ==
 
-= Where are the backup files stored? = Backup files are stored  In wp-content/uploads/db_backup/ with timestamped filenames.
+= Where are backups stored? =
+All backups are stored in `wp-content/uploads/db_backup/` with a timestamped filename.
 
-= How do I receive the backups? = Backups are emailed weekly to the admin email address set in Settings > General. Ensure your server is configured to send emails (e.g., via an SMTP plugin if needed).
+= Can I change the backup schedule? =
+Yes. Go to **Settings → DB Backup** and choose Daily, Weekly, or Monthly.
 
-= What if my server doesn’t have mysqldump or exec() enabled? = The plugin requires mysqldump and the PHP exec() function. If either is unavailable, the plugin will log an error in the WordPress debug log. Contact your hosting provider to enable these features or consider alternative backup solutions.
+= Can I disable email notifications? =
+Yes. On the settings page, select **No** for the "Email Backup" option.
 
-= Can I change the backup schedule? = Currently, the plugin is set to run weekly. Future versions may include a settings page to customize the schedule.
+= Does it work without mysqldump? =
+Yes. If `mysqldump` or `exec()` is not available, the plugin uses a PHP-based fallback to create the backup.
+
+= How do I set up a real cron job? =
+On the settings page, copy the provided URL and add it to your hosting control panel's cron job scheduler or use an external service like [EasyCron](https://www.easycron.com).
 
 == Screenshots ==
+1. Plugin settings page with backup frequency and email options.
+2. Example of cron job setup instructions.
+3. Backup files stored in `wp-content/uploads/db_backup/`.
 
-1. Example of the backup file stored in the wp_db_backup folder.
-2. Email notification with the backup file attached.
+== Changelog ==
 
-== Changelog == 
-= 1.0 =
+= 1.0.1 =
+* Added settings page for backup frequency and email options.
+* Added support for real cron jobs via secure URL.
+* Fallback to PHP-based backup if `mysqldump` is unavailable.
+* Backups stored in `wp-content/uploads/db_backup/`.
 
-Initial release: Weekly database backup with email delivery.
+= 1.0.0 =
+* Initial release with weekly backup and email delivery.
 
-== Upgrade Notice == 
-= 1.0 = Initial release. No upgrades available yet.
+== Upgrade Notice ==
+
+= 1.0.1 =
+Added custom frequency settings and real cron job support.
