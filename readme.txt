@@ -1,14 +1,14 @@
 === DB Backup by Fairshare.tech ===
-Contributors: keshavgrover
+Contributors: keshavgrover, fairshareitservices
 Tags: database backup, cron job, mysql, automatic backup, mysqldump
 Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 1.0.1
+Tested up to: 7.0
+Stable tag: 1.0.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Automatic WordPress database backups with mysqldump or PHP fallback. Supports email and real cron jobs.
+Automatic WordPress database backups with mysqldump or PHP fallback. Supports email and reliable real cron jobs.
 
 == Description ==
 
@@ -22,7 +22,7 @@ Backups are stored securely in your `wp-content/uploads/db_backup/` directory, a
 3. Option to email backups to the admin email address.
 4. Uses `mysqldump` if available, with PHP fallback.
 5. No dependency on WP-Cron—supports real cron jobs via a secure endpoint.
-6. Security tokens (nonce and key) for cron URL.
+6. Secure authentication using unique access key for cron URL.
 7. Simple configuration via WordPress Settings page.
 
 == Installation ==
@@ -58,12 +58,21 @@ Yes. If `mysqldump` or `exec()` is not available, the plugin uses a PHP-based fa
 = How do I set up a real cron job? =
 On the settings page, copy the provided URL and add it to your hosting control panel's cron job scheduler or use an external service like [EasyCron](https://www.easycron.com).
 
+= Is the cron URL secure? =
+Yes. The URL contains a unique 32-character access key that's generated during plugin activation. This key doesn't expire and provides excellent security for your backup endpoint.
+
 == Screenshots ==
 1. Plugin settings page with backup frequency and email options.
 2. Example of cron job setup instructions.
 3. Backup files stored in `wp-content/uploads/db_backup/`.
 
 == Changelog ==
+
+= 1.0.2 =
+* CRITICAL FIX: Removed nonce dependency to prevent backup failures after 24 hours.
+* Simplified security model using only unique access key.
+* Improved long-term reliability for scheduled backups.
+* Updated documentation to reflect security changes.
 
 = 1.0.1 =
 * Added settings page for backup frequency and email options.
@@ -75,6 +84,9 @@ On the settings page, copy the provided URL and add it to your hosting control p
 * Initial release with weekly backup and email delivery.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+CRITICAL UPDATE: Fixes backup failures after 24 hours. All users should update immediately.
 
 = 1.0.1 =
 Added custom frequency settings and real cron job support.

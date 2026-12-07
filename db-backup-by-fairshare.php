@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DB Backup by Fairshare.tech
  * Description: Automatically backs up the WordPress database at a user-defined frequency and optionally emails it to the admin. Uses mysqldump if available, otherwise falls back to PHP-based backup. Provides a custom endpoint for real cron jobs.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Fair Share IT Services PVT. LTD.
  * Author URI: https://fairshare.tech
  * License: GPL-2.0-or-later
@@ -41,9 +41,6 @@ function db_backup_by_fairshare_register_settings() {
     register_setting('db_backup_settings_group', 'db_backup_key', [
         'sanitize_callback' => 'sanitize_text_field'
     ]);
-    register_setting('db_backup_settings_group', 'db_backup_nonce', [
-        'sanitize_callback' => 'sanitize_text_field'
-    ]);
     register_setting('db_backup_settings_group', 'db_backup_last_timestamp', [
         'sanitize_callback' => 'absint',
         'default' => 0
@@ -53,17 +50,12 @@ function db_backup_by_fairshare_register_settings() {
 // Settings page
 function db_backup_by_fairshare_settings_page() {
     $key = get_option('db_backup_key');
-    $nonce = get_option('db_backup_nonce');
     if (empty($key)) {
         $key = wp_generate_password(32, false);
         update_option('db_backup_key', $key);
     }
-    if (empty($nonce)) {
-        $nonce = wp_create_nonce('db_backup_trigger');
-        update_option('db_backup_nonce', $nonce);
-    }
 
-    $url = home_url('/?db_backup_trigger=1&key=' . esc_attr($key) . '&nonce=' . esc_attr($nonce));
+    $url = home_url('/?db_backup_trigger=1&key=' . esc_attr($key));
     $frequency = get_option('db_backup_frequency', 'weekly');
     $send_email = get_option('db_backup_send_email', 'no');
     $last_backup_timestamp = get_option('db_backup_last_timestamp', 0);
@@ -236,7 +228,7 @@ function db_backup_by_fairshare_settings_page() {
                 </ul>
                 <li>Save the cron job.</li>
             </ol>
-            <p><strong>Note:</strong> The key and nonce in the URL are unique to your site for security. To regenerate them, deactivate and reactivate the plugin or delete the 'db_backup_key' and 'db_backup_nonce' options from the wp_options table.</p>
+            <p><strong>Note:</strong> The key in the URL is unique to your site for security. To regenerate it, deactivate and reactivate the plugin or delete the 'db_backup_key' option from the wp_options table.</p>
             <p>If your host doesn't support cron jobs, consider using an external service like <a href="https://www.easycron.com" target="_blank">EasyCron</a> or <a href="https://www.setcronjob.com" target="_blank">SetCronJob</a>.</p>
         </div>
     </div>
@@ -246,17 +238,17 @@ function db_backup_by_fairshare_settings_page() {
 // Check for cron trigger on init (early priority)
 add_action('init', 'db_backup_by_fairshare_check_trigger', 1);
 function db_backup_by_fairshare_check_trigger() {
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified below for cron endpoint
-    if (isset($_GET['db_backup_trigger']) && isset($_GET['key']) && isset($_GET['nonce'])) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Key verified below for cron endpoint
+    if (isset($_GET['db_backup_trigger']) && isset($_GET['key'])) {
         $stored_key = get_option('db_backup_key');
-        $stored_nonce = get_option('db_backup_nonce');
-        $nonce = sanitize_text_field(wp_unslash($_GET['nonce']));
-        if ($_GET['key'] !== $stored_key || !wp_verify_nonce($nonce, 'db_backup_trigger')) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Custom security validation using unique key instead of nonce
+        $provided_key = sanitize_text_field(wp_unslash($_GET['key']));
+        if ($provided_key !== $stored_key) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
                 // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                error_log('DB Backup by Fairshare.tech: Invalid key or nonce for backup trigger');
+                error_log('DB Backup by Fairshare.tech: Invalid key for backup trigger');
             }
-            echo 'Invalid key or nonce.';
+            echo 'Invalid key.';
             exit;
         }
 
@@ -516,9 +508,6 @@ register_activation_hook(__FILE__, 'db_backup_by_fairshare_activate');
 function db_backup_by_fairshare_activate() {
     if (!get_option('db_backup_key')) {
         update_option('db_backup_key', wp_generate_password(32, false));
-    }
-    if (!get_option('db_backup_nonce')) {
-        update_option('db_backup_nonce', wp_create_nonce('db_backup_trigger'));
     }
     if (!get_option('db_backup_frequency')) {
         update_option('db_backup_frequency', 'weekly');
